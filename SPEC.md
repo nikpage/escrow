@@ -126,7 +126,7 @@ stateDiagram-v2
 
 ## Technology
 
-Stellar smart contract holding the money in a euro or dollar stablecoin (EURC or USDC), signed with standard Stellar wallets. Fees are fractions of a cent. The app stores the agreement text; the contract stores its fingerprint, the money and the rules.
+Stellar smart contract holding the money in USDC (EURC once a euro ramp supports it on Stellar), signed with standard Stellar wallets. Users move money in and out through MoonPay by bank transfer. Fees are fractions of a cent. The app stores the agreement text; the contract stores its fingerprint, the money and the rules.
 
 ## Option to investigate: bank-transfer version (no crypto)
 
