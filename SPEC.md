@@ -130,7 +130,7 @@ stateDiagram-v2
 
 ## Technology
 
-Stellar smart contract holding the money in USDC (EURC once a euro ramp supports it on Stellar), signed with standard Stellar wallets. Users move money in and out through MoonPay by bank transfer. Fees are fractions of a cent. The app stores the agreement text; the contract stores its fingerprint, the money and the rules.
+Stellar smart contract holding the money in EURC (or USDC), signed with standard Stellar wallets. Users move money in and out through Ramp Network by bank transfer. A deal under 120 days costs about 2 XLM plus 0.73 XLM per stage in network fees, almost all of it storage rent; longer deals also pay to extend storage. The template costs us 40.7 XLM to upload and about 124 XLM a year in rent. The app stores the agreement text; the contract stores its fingerprint, the money and the rules.
 
 Each agreement gets its own contract, copied from one tested and audited template; the app fills in the terms but never changes the code. The template runs unchanged on the Stellar test network and the real one. Time rules (silence, grace, freeze, inactivity) take effect at their exact time, and the money moves the next time anyone, including the app, touches the stage.
 
