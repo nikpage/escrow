@@ -84,3 +84,6 @@ button.link { border: none; background: none; padding: 0; color: #1d4ed8; }
 .stages li { margin-bottom: 1rem; }
 .stage-line { display: flex; justify-content: space-between; gap: 1rem; }
 @media (max-width: 560px) { .row, .facts { grid-template-columns: 1fr; } }
+.ok { color: #067647; }
+.signers { list-style: none; margin: 0 0 1rem; padding: 0; }
+.signers li { display: flex; justify-content: space-between; padding: 0.4rem 0; border-bottom: 1px solid #eef1f5; }

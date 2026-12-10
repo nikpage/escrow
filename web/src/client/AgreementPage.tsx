@@ -3,6 +3,8 @@ import { stagesTotal } from "../shared/terms";
 import type { Agreement } from "../worker/index";
 import { STATUS_LABEL } from "./AgreementList";
 import { navigate } from "./App";
+import { sync } from "./sync";
+import { shortAddress } from "./wallet";
 
 type Load = { state: "loading" } | { state: "missing" } | { state: "error" } | { state: "ready"; a: Agreement };
 
@@ -20,6 +22,13 @@ export function AgreementPage({ id, me }: { id: string; me: string }) {
       })
       .catch(() => setLoad({ state: "error" }));
   }, [id]);
+
+  // Once the agreement has a contract, refresh who has signed from the network.
+  const contractId = load.state === "ready" ? load.a.contract_id : null;
+  useEffect(() => {
+    if (!contractId) return;
+    sync(id).then((r) => r.agreement && setLoad({ state: "ready", a: r.agreement }));
+  }, [id, contractId]);
 
   const back = (
     <a href="/" className="back" onClick={(e) => (e.preventDefault(), navigate("/"))}>
@@ -104,7 +113,71 @@ export function AgreementPage({ id, me }: { id: string; me: string }) {
           </>
         )}
       </section>
-      <p className="muted small">This is a draft. No money moves until both of you sign it with your wallets.</p>
+      <Signatures a={a} me={me} onSigned={(next) => setLoad({ state: "ready", a: next })} />
     </>
+  );
+}
+
+function Signatures({ a, me, onSigned }: { a: Agreement; me: string; onSigned: (a: Agreement) => void }) {
+  const [step, setStep] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const iAmBuyer = me === a.buyer_wallet;
+  const iSigned = Boolean(iAmBuyer ? a.signed_buyer : a.signed_seller);
+
+  async function sign() {
+    setError(null);
+    try {
+      const { signAgreement } = await import("./contract");
+      onSigned(await signAgreement(a, me, setStep));
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setStep(null);
+    }
+  }
+
+  const row = (label: string, wallet: string, signed: number) => (
+    <li>
+      <span>
+        {label} <span className="muted small mono">{wallet === me ? "(you)" : shortAddress(wallet)}</span>
+      </span>
+      <span className={signed ? "ok" : "muted"}>{signed ? "Signed" : "Not signed yet"}</span>
+    </li>
+  );
+
+  return (
+    <section className="card">
+      <h2>Signatures</h2>
+      <ul className="signers">
+        {row("Buyer", a.buyer_wallet, a.signed_buyer)}
+        {row("Seller", a.seller_wallet, a.signed_seller)}
+      </ul>
+      {a.status === "active" ? (
+        <p className="ok">Both of you have signed. The agreement is live on the test network.</p>
+      ) : iSigned ? (
+        <p className="muted">You have signed. Waiting for the {iAmBuyer ? "seller" : "buyer"} to sign.</p>
+      ) : (
+        <>
+          <p className="muted small">
+            No money moves until both of you sign.{" "}
+            {a.contract_id
+              ? "Freighter will ask you to approve your signature."
+              : "The first to sign also creates the agreement's own contract on the network, so Freighter asks for two approvals. Network fees are paid in XLM from your wallet."}
+                      </p>
+          <button className="primary" onClick={sign} disabled={step !== null}>
+            {step ?? "Sign agreement"}
+          </button>
+        </>
+      )}
+      {error && <p className="error">{error}</p>}
+      {a.contract_id && (
+        <p className="muted small">
+          Contract:{" "}
+          <a href={`https://stellar.expert/explorer/testnet/contract/${a.contract_id}`} target="_blank" rel="noreferrer" className="mono">
+            {shortAddress(a.contract_id)}
+          </a>
+        </p>
+      )}
+    </section>
   );
 }

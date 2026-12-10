@@ -5,7 +5,11 @@ import { shortAddress } from "./wallet";
 
 type Load = { state: "loading" } | { state: "error" } | { state: "ready"; agreements: AgreementSummary[] };
 
-export const STATUS_LABEL: Record<string, string> = { draft: "Draft: not signed yet" };
+export const STATUS_LABEL: Record<string, string> = {
+  draft: "Draft: not signed yet",
+  signing: "Waiting for signatures",
+  active: "Live",
+};
 
 export function AgreementList({ me }: { me: string }) {
   const [load, setLoad] = useState<Load>({ state: "loading" });

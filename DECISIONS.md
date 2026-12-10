@@ -19,3 +19,7 @@ Chose sign-in with the Stellar wallet alone for the test-network build, because 
 ## Dec 10, 2026 — Web app host and database: Cloudflare Workers + D1
 
 Chose Cloudflare Workers to serve the web app and Cloudflare D1 to store agreements, because it is one vendor for both, free while on the test network (500 MB per database, daily read and write caps) and $5 a month for the account once live traffic needs the paid plan. Rejected Vercel with a separate Postgres host (two vendors, and Vercel's free plan bars commercial use). Cost to undo: low; D1 is SQLite, so agreements export and move to another host in a few hours, and the app code is standard web code.
+
+## Dec 10, 2026 — Wallet: Freighter; passkeys deferred
+
+Chose to keep Freighter as the only wallet, because users hold their own keys and nothing about their access depends on us. Rejected passkey smart wallets (OpenZeppelin Smart Account Kit) for now: a passkey only works on the domain that created it, so every wallet would need a backup key, and either users must keep it safe (the burden passkeys remove) or we hold it, which adds a key we must protect. Cost to undo: low; the contract already accepts passkey wallet addresses, so passkeys can be added later as a second way to sign without changing deals.

@@ -1,4 +1,4 @@
-import { Keypair } from "@stellar/stellar-base";
+import { Keypair } from "@stellar/stellar-sdk";
 import { beforeEach, describe, expect, it } from "vitest";
 import { agreement, call, migrate, signInAs } from "./helpers";
 import type { Agreement, AgreementSummary } from "../src/worker/index";

@@ -1,4 +1,4 @@
-import { StrKey } from "@stellar/stellar-base";
+import { StrKey } from "@stellar/stellar-sdk";
 import { verifySep53 } from "./sep53";
 
 // Sign-in with a Stellar wallet: the app issues a one-time message, the

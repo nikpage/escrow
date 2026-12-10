@@ -1,4 +1,4 @@
-import { Keypair, StrKey } from "@stellar/stellar-base";
+import { Keypair, StrKey } from "@stellar/stellar-sdk";
 
 // SEP-53 message signing, as Stellar wallets (Freighter) do it:
 // ed25519 over SHA-256("Stellar Signed Message:\n" + message).
