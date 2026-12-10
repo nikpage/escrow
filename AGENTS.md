@@ -5,7 +5,8 @@ Product and rules: `SPEC.md`. Locked choices and their costs: `DECISIONS.md`. Th
 ## What exists
 
 - `contracts/escrow/` — the Stellar (Soroban, soroban-sdk 29) template contract. Each agreement gets its own instance; the app fills in terms through the constructor and never changes the code. `src/lib.rs` holds the rules, `src/test.rs` one test per spec rule.
-- `web/` — the web app (SPEC.md "Build steps", step 2), in progress: a Cloudflare Worker serving a React page, with agreements in Cloudflare D1 (DECISIONS.md). `src/worker/` is the server and API, `src/client/` the page, `migrations/` the database tables, `test/` the API tests, run inside Cloudflare's local runtime against a real local D1.
+- `web/` — the web app (SPEC.md "Build steps", step 2), in progress: a Cloudflare Worker serving a React app, with agreements in Cloudflare D1 (DECISIONS.md). Built so far: wallet sign-in, and creating, listing and viewing draft agreements. `src/worker/` is the server and API, `src/client/` the pages, `src/shared/terms.ts` the agreement terms and their checks (used by both the form and the server, and kept in line with the contract's own checks), `migrations/` the database tables, `test/` the tests, run inside Cloudflare's local runtime against a real local D1.
+- Sign-in: Freighter signs a one-time message (SEP-53) and the server checks it in `src/worker/sep53.ts`, which is tested against SEP-53's published test vectors; `@stellar/stellar-base` has no SEP-53 helper. Sessions are a cookie whose SHA-256 is stored in D1.
 
 ## Tools
 
