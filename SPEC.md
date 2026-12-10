@@ -23,32 +23,32 @@ Buyer and seller agree the deal offline and enter it in the app.
 - Dates: targets (default) or fixed. A target date has a 5-day grace period; a fixed date has none. Both are covered under step 3 and step 4.
 - How the project ends: a due date, or auto-close after a set number of days with no activity. Optional.
 
-**Each stage:** what is delivered, its definition of done, the amount, the due date.
+**Each stage:** what is delivered, its definition of done, the amount, the due date. Up to 20 stages per agreement.
 
 Stages can be set at signing or added later. A project with a defined end needs them at signing. Unfunded stages can be changed, added or deleted at any time, with both parties signing the change: plans change. A funded stage changes only through the steps below.
 
 A non-refundable deposit is a stage that is paid to the seller as soon as it is funded. A "hold until" deposit is an ordinary stage (for example "hold the car until Friday") that the silence rule pays out.
 
-Both sign with their wallets.
+Both sign with their wallets. Nothing can be deposited or funded until both have signed.
 
 ### 2. Run the agreement
 
 1. **Master account.** The buyer deposits into it. It stays under the buyer's control: they can withdraw at any time, and the seller sees the balance. It proves the money exists; it does not lock it. On a small project the buyer may put in 100%.
-2. **Fund a stage.** The buyer moves the stage amount from the master account into the stage, where it is locked. Normally a stage is funded just before work on it starts, after the previous one is accepted. The parties may fund several stages ahead, at their own risk.
+2. **Fund a stage.** The buyer moves the stage amount from the master account into the stage, where it is locked. Normally a stage is funded just before work on it starts, after the previous one is accepted. The parties may fund several stages ahead, at their own risk. A stage cannot be funded once its due date has passed: change the date first.
 3. **Deliver.** The seller delivers and marks the stage done. With fixed dates, the stage goes to review as it stands when its due date arrives. With target dates, if the seller has delivered nothing 5 days after the due date, the stage money goes back to the master account. Instead of delivering, the seller can refund the stage to the master account at any time.
-4. **Review.** The buyer accepts and the stage is paid to the seller. Or the buyer rejects, stating what is wrong, and makes an offer: a lower amount, a fix, or either one for the seller to choose. A fix has a new delivery date: required with fixed dates, optional otherwise. Each rejection replaces the previous offer. The seller then:
+4. **Review.** The buyer accepts and the stage is paid to the seller. The buyer can accept a funded stage at any time, even before a delivery (for example at a handover). Or the buyer rejects, stating what is wrong, and makes an offer: a lower amount, a fix, or either one for the seller to choose. A fix has a new delivery date: required with fixed dates, optional otherwise. Each rejection replaces the previous offer. The seller then:
    - fixes and delivers again, back to review (no limit on rounds; with fixed dates, the stage goes to review as it stands when the fix date arrives);
    - accepts the lower amount: it is paid, the rest goes back to the master account;
    - refunds the stage to the master account; or
    - triggers the dispute terms. The buyer can trigger them too, at any point after a rejection.
-5. **Dispute.** The stage money is frozen for the freeze period, then split per the dispute terms. The parties can settle on their own split at any time before then. Only that stage is frozen: the parties can carry on with further stages or end the project.
+5. **Dispute.** The stage money is frozen for the freeze period, then split per the dispute terms; the buyer's share goes back to the master account. The parties can settle on their own split at any time before then. Only that stage is frozen: the parties can carry on with further stages or end the project.
 
 **Silence rules.**
 
 - Buyer silent past the response time after any delivery: the stage is accepted and paid.
 - Seller has delivered nothing 5 days after a target due date: the stage money goes back to the master account.
 - Seller silent after a rejection: nothing happens automatically. The buyer can trigger the dispute terms.
-- Both silent after a rejection past the platform inactivity limit: the dispute terms start.
+- Both silent after a rejection past the platform inactivity limit (30 days, a platform setting): the dispute terms start.
 
 **Ending the project.**
 
@@ -59,6 +59,7 @@ Both sign with their wallets.
 ### To decide later
 
 - Lost or compromised wallet: how a party replaces it.
+- More than 20 stages per agreement: possible by limiting how many stages can be funded ahead (for example 5), since 20 is set by how many stages can pay out in one transaction.
 
 ### Diagram: set up
 
@@ -100,17 +101,20 @@ stateDiagram-v2
     state "Paid per own settlement" as Settled
 
     [*] --> Funded: buyer moves stage amount from master
-    Funded --> Paid: deposit stage, paid on funding
+    Funded --> Paid: deposit stage, paid on funding, or buyer accepts
     Funded --> Review: seller delivers, or fixed due date arrives
     Funded --> Refunded: seller refunds, or nothing delivered 5 days after target date
     Review --> Paid: buyer accepts, or silent past response time
     Review --> Rejected: buyer rejects, offers lower amount and/or fix
+    Review --> Refunded: seller refunds
     Rejected --> Review: seller fixes and delivers, or fixed fix date arrives
+    Rejected --> Paid: buyer accepts
     Rejected --> PartPaid: seller accepts lower amount
     Rejected --> Refunded: seller refunds
     Rejected --> Disputed: either party triggers, or both silent past platform limit
     Disputed --> Settled: parties agree own split before freeze ends
     Disputed --> Split: freeze period ends
+    Disputed --> Refunded: seller refunds
     Paid --> [*]
     PartPaid --> [*]
     Refunded --> [*]
@@ -127,6 +131,12 @@ stateDiagram-v2
 ## Technology
 
 Stellar smart contract holding the money in USDC (EURC once a euro ramp supports it on Stellar), signed with standard Stellar wallets. Users move money in and out through MoonPay by bank transfer. Fees are fractions of a cent. The app stores the agreement text; the contract stores its fingerprint, the money and the rules.
+
+Each agreement gets its own contract, copied from one tested and audited template; the app fills in the terms but never changes the code. The template runs unchanged on the Stellar test network and the real one. Time rules (silence, grace, freeze, inactivity) take effect at their exact time, and the money moves the next time anyone, including the app, touches the stage.
+
+People sign in with their Stellar wallet only.
+
+The current template on the Stellar test network is `bd47b01ad3317d64aa18319b65b302cdcdb01cc82e6455c6cb638959333321b1`.
 
 ## Option to investigate: bank-transfer version (no crypto)
 
