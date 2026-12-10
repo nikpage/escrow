@@ -5,7 +5,7 @@ Product and rules: `SPEC.md`. Locked choices and their costs: `DECISIONS.md`. Th
 ## What exists
 
 - `contracts/escrow/` — the Stellar (Soroban, soroban-sdk 29) template contract. Each agreement gets its own instance; the app fills in terms through the constructor and never changes the code. `src/lib.rs` holds the rules, `src/test.rs` one test per spec rule.
-- No web app yet. The next step is the web app (SPEC.md "Build steps", step 2); where it stores agreements is an open database decision.
+- `web/` — the web app (SPEC.md "Build steps", step 2), in progress: a Cloudflare Worker serving a React page, with agreements in Cloudflare D1 (DECISIONS.md). `src/worker/` is the server and API, `src/client/` the page, `migrations/` the database tables, `test/` the API tests, run inside Cloudflare's local runtime against a real local D1.
 
 ## Tools
 
@@ -18,6 +18,18 @@ cargo mutants -j 4         # plants bugs; every one must be caught
 ```
 
 cargo-mutants has two known survivors that change no behaviour: `effective_end` `<` → `<=` (ties pick the same date) and `pay` `>` → `>=` (a zero payment). Any other survivor needs a test.
+
+Web app, from `web/`:
+
+```
+npm run dev                # local database tables, then the app at http://localhost:5173
+npm test                   # API tests
+npm run typecheck
+```
+
+- `@cloudflare/vite-plugin` stays on 1.x: 2.x drops `wrangler.jsonc` for a new `cloudflare.config.ts` that wrangler and the test runner do not read yet.
+- `compatibility_date` in `wrangler.jsonc` must not be newer than the test runner's bundled runtime supports, or the tests fail to start.
+- `web/.npmrc` sets `legacy-peer-deps`: npm 10 crashes ("edgesOut") resolving vitest 4's optional peers without it.
 
 ## Testnet
 

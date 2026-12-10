@@ -15,3 +15,7 @@ Chose to give each agreement its own contract, copied from one audited template 
 ## Dec 9, 2026 — Sign-in: wallet only
 
 Chose sign-in with the Stellar wallet alone for the test-network build, because every action already needs a wallet signature. Rejected email plus wallet for now, which adds accounts and passwords to build and secure. Cost to undo: low; adding email later links to the same wallets.
+
+## Dec 10, 2026 — Web app host and database: Cloudflare Workers + D1
+
+Chose Cloudflare Workers to serve the web app and Cloudflare D1 to store agreements, because it is one vendor for both, free while on the test network (500 MB per database, daily read and write caps) and $5 a month for the account once live traffic needs the paid plan. Rejected Vercel with a separate Postgres host (two vendors, and Vercel's free plan bars commercial use). Cost to undo: low; D1 is SQLite, so agreements export and move to another host in a few hours, and the app code is standard web code.

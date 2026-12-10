@@ -5,3 +5,8 @@ target
 .soroban
 .stellar
 mutants.out*
+
+# Web app
+web/node_modules
+web/dist
+web/.wrangler
